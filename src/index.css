@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@1,400;1,700&display=swap');
+
+@theme {
+  --color-axio-deep: #050505;
+  --color-axio-glow: #22d3ee;
+  --color-axio-glow-soft: rgba(34, 211, 238, 0.05);
+  --color-axio-border: rgba(255, 255, 255, 0.1);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", serif;
+}
+
+@layer base {
+  body {
+    @apply bg-axio-deep text-[#E0E0E0] antialiased overflow-x-hidden selection:bg-axio-glow/30 transition-colors duration-700;
+  }
+
+  /* Themes */
+  .theme-void_theme {
+    --color-axio-deep: #020005;
+    --color-axio-glow: #a855f7;
+    --color-axio-glow-soft: rgba(168, 85, 247, 0.1);
+    --color-axio-border: rgba(168, 85, 247, 0.1);
+    --color-cyan-200: #d8b4fe;
+    --color-cyan-400: #a855f7;
+    --color-cyan-500: #9333ea;
+  }
+
+  .theme-gold_singularity {
+    --color-axio-deep: #0a0802;
+    --color-axio-glow: #fbbf24; /* Amber/Gold */
+    --color-axio-glow-soft: rgba(251, 191, 36, 0.1);
+    --color-axio-border: rgba(251, 191, 36, 0.1);
+    --color-cyan-200: #fde68a;
+    --color-cyan-400: #fbbf24;
+    --color-cyan-500: #f59e0b;
+  }
+
+  .theme-axio_prime {
+    --color-axio-deep: #050a0f;
+    --color-axio-glow: #3b82f6; /* Blue */
+    --color-axio-glow-soft: rgba(59, 130, 246, 0.1);
+    --color-axio-border: rgba(59, 130, 246, 0.1);
+    --color-cyan-200: #bfdbfe;
+    --color-cyan-400: #60a5fa;
+    --color-cyan-500: #3b82f6;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/[0.02] border border-white/5 backdrop-blur-sm shadow-sm;
+  }
+  
+  .glass-header {
+    @apply bg-black/20 backdrop-blur-xl border-b border-white/10;
+  }
+
+  .nav-blur {
+    @apply bg-black/80 backdrop-blur-2xl border-white/10;
+  }
+}
+
+.axio-orb-gradient {
+  background: radial-gradient(circle at 30% 30%, #1a1a1a 0%, var(--color-axio-deep) 70%, var(--color-axio-deep) 100%);
+  box-shadow: 0 0 50px var(--color-axio-glow-soft), inset 0 0 20px var(--color-axio-glow-soft);
+}
+
+.math-serif {
+  font-family: var(--font-serif);
+}
+
+.axio-math-content p {
+  @apply mb-4 last:mb-0;
+}
+
+.axio-math-content .katex-display {
+  @apply my-6 py-2 overflow-x-auto overflow-y-hidden;
+}
+
+.axio-math-content .katex {
+  @apply text-[1.1em];
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.1);
+}

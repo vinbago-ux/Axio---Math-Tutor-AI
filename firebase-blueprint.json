@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account data including gamification stats and cosmetics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "username": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "coins": { "type": "integer" },
+        "dailyStreak": { "type": "integer" },
+        "lastRewardDate": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "rankTier": { "type": "string", "enum": ["Novice", "Apprentice", "Expert", "Master", "Singularity"] },
+        "themeId": { "type": "string" },
+        "skinId": { "type": "string", "enum": ["default", "prime", "golden", "void"] },
+        "accessoryId": { "type": "string", "enum": ["none", "visor", "shards", "ring"] },
+        "usernameColor": { "type": "string" },
+        "pfpRingId": { "type": "string" },
+        "sfxEnabled": { "type": "boolean" },
+        "achievements": { "type": "array", "items": { "type": "string" } },
+        "inventory": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["uid", "username", "xp", "level", "coins", "dailyStreak", "rankTier", "email"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Connection between two users.",
+      "type": "object",
+      "properties": {
+        "user1": { "type": "string" },
+        "user2": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user1", "user2", "status"]
+    },
+    "StudyGroup": {
+      "title": "Study Group",
+      "description": "A group for users to study together.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "creatorId", "members"]
+    },
+    "Competition": {
+      "title": "Online Competition",
+      "description": "Real-time or asynchronous math battle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["random", "friend"] },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished"] },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "scores": { "type": "object" },
+        "topic": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "status", "participants"]
+    },
+    "Message": {
+       "title": "Group Message",
+       "description": "Chat message in a study group.",
+       "type": "object",
+       "properties": {
+         "senderId": { "type": "string" },
+         "text": { "type": "string" },
+         "createdAt": { "type": "string", "format": "date-time" }
+       },
+       "required": ["senderId", "text", "createdAt"]
+    },
+    "chat_message": {
+      "title": "Chat Message",
+      "description": "Persistent AI tutor history.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "axio"] },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Root collection for users."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": "Friendship",
+      "description": "Collection for tracking friendships."
+    },
+    "/studyGroups/{groupId}": {
+      "schema": "StudyGroup",
+      "description": "Collection for study groups."
+    },
+    "/studyGroups/{groupId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Subcollection for group chat messages."
+    },
+    "/competitions/{compId}": {
+      "schema": "Competition",
+      "description": "Collection for active math battles."
+    },
+    "/users/{userId}/chats": {
+      "schema": "chat_message",
+      "description": "Subcollection for persistent tutoring chat history."
+    }
+  }
+}

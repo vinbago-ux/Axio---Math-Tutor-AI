@@ -1,0 +1,15 @@
+{
+  "name": "Axio",
+  "description": "An advanced AI-powered math study tutor with gamified leveling, real-time competitions, and a mysterious black-hole mascot.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API",
+    "AI Tutor",
+    "Gamification",
+    "Real-time Multiplayer",
+    "Cloud Sync"
+  ]
+}

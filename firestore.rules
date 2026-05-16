@@ -1,0 +1,133 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'vinbago@gmail.com';
+    }
+
+    // --- User Validation ---
+    function isValidUser(data) {
+      return data.uid == request.auth.uid &&
+             (data.email == null || data.email is string) &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 30 &&
+             data.xp is int && data.xp >= 0 &&
+             data.level is int && data.level >= 0 &&
+             data.coins is int && data.coins >= 0 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 &&
+             data.rankTier is string &&
+             (data.themeId == null || data.themeId is string) &&
+             (data.skinId == null || data.skinId is string) &&
+             (data.accessoryId == null || data.accessoryId is string) &&
+             (data.inventory == null || data.inventory is list) &&
+             (data.photoURL == null || (data.photoURL is string && data.photoURL.size() < 2048));
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || request.query.limit <= 100); 
+      
+      allow create: if isOwner(userId) && isEmailVerified() && isValidUser(incoming()) && 
+                       incoming().xp == 0 && incoming().level == 0 && incoming().coins == 0;
+      
+      allow update: if isEmailVerified() && (
+        isAdmin() ||
+        (isOwner(userId) && isValidUser(incoming()) && (
+          // Action: Level up or earn XP or purchase
+          (incoming().diff(existing()).affectedKeys().hasOnly(['xp', 'level', 'coins', 'dailyStreak', 'lastRewardDate', 'rankTier', 'achievements', 'inventory', 'updatedAt'])) ||
+          // Action: Update Profile Cosmetics / Settings
+          (incoming().diff(existing()).affectedKeys().hasOnly(['username', 'photoURL', 'themeId', 'skinId', 'accessoryId', 'usernameColor', 'pfpRingId', 'sfxEnabled', 'updatedAt']))
+        ))
+      );
+
+      // Chat Subcollection
+      function isValidChatMessage(data) {
+        return data.role in ['user', 'axio'] &&
+               data.text is string && data.text.size() <= 10000 &&
+               data.timestamp == request.time;
+      }
+
+      match /chats/{chatId} {
+        allow get: if isOwner(userId) && isValidId(chatId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatId) && isValidChatMessage(incoming());
+        allow delete: if isOwner(userId) && isValidId(chatId);
+      }
+    }
+
+    // --- Friendship Validation ---
+    function isValidFriendship(data) {
+      return (data.user1 == request.auth.uid || data.user2 == request.auth.uid) &&
+             isValidId(data.user1) && isValidId(data.user2) &&
+             data.status in ['pending', 'accepted'];
+    }
+
+    match /friendships/{friendId} {
+      allow read: if isSignedIn() && (existing().user1 == request.auth.uid || existing().user2 == request.auth.uid);
+      allow create: if isSignedIn() && isValidFriendship(incoming()) && (incoming().user1 == request.auth.uid);
+      allow update: if isSignedIn() && (existing().user1 == request.auth.uid || existing().user2 == request.auth.uid) &&
+                      isValidFriendship(incoming()) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isSignedIn() && (existing().user1 == request.auth.uid || existing().user2 == request.auth.uid);
+    }
+
+    // --- Study Groups ---
+    function isMember(groupId) {
+      return isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/studyGroups/$(groupId)).data.members;
+    }
+
+    match /studyGroups/{groupId} {
+      allow read: if isSignedIn(); // Groups can be public to join
+      allow create: if isSignedIn() && incoming().creatorId == request.auth.uid && incoming().members.size() >= 1;
+      allow update: if isSignedIn() && (
+        (incoming().creatorId == existing().creatorId && incoming().diff(existing()).affectedKeys().hasOnly(['members', 'name']))
+      );
+      
+      match /messages/{messageId} {
+        allow read: if isMember(groupId);
+        allow create: if isMember(groupId) && incoming().senderId == request.auth.uid;
+      }
+    }
+
+    // --- Competitions ---
+    match /competitions/{compId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && incoming().participants.hasAny([request.auth.uid]);
+      allow update: if isSignedIn() && (
+        // Join
+        (incoming().participants.hasAny([request.auth.uid]) && 
+         incoming().diff(existing()).affectedKeys().hasOnly(['participants', 'scores']))
+      );
+    }
+  }
+}
